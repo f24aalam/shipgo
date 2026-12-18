@@ -1,0 +1,16 @@
+[Unit]
+Description=ShipGo GitHub webhook receiver
+After=network-online.target
+[Service]
+User=shipgo
+EnvironmentFile=/etc/shipgo/demo.env
+ExecStart=/usr/local/bin/shipgo serve /etc/shipgo/demo.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/shipgo/demo-api
+[Install]
+WantedBy=multi-user.target

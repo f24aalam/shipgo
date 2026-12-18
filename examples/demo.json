@@ -1,0 +1,10 @@
+{
+  "Repository": "example/demo-api",
+  "RepositoryID": 123456789,
+  "Artifact": "demo-api-linux-amd64",
+  "Root": "/var/lib/shipgo/demo-api",
+  "Unit": "demo-api.service",
+  "Health": "http://127.0.0.1:8080/health",
+  "PublicKey": "REPLACE_WITH_64_HEX_CHARACTERS",
+  "Listen": "127.0.0.1:9090"
+}

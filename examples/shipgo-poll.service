@@ -1,0 +1,13 @@
+[Unit]
+Description=ShipGo release check
+After=network-online.target
+[Service]
+Type=oneshot
+User=shipgo
+EnvironmentFile=/etc/shipgo/demo.env
+ExecStart=/usr/local/bin/shipgo deploy /etc/shipgo/demo.json
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/shipgo/demo-api

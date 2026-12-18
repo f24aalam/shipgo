@@ -1,0 +1,5 @@
+/shipgo
+/bin/
+*.seed
+*.env
+*.sig

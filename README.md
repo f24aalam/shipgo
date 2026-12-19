@@ -22,9 +22,39 @@ GitHub Release
 
 If activation fails, ShipGo restores the previous release.
 
-## Try it
+## Install
 
-Run the tests and build the binary:
+On Linux AMD64 or ARM64, install the latest ShipGo CLI or update an existing installation:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/f24aalam/shipgo/main/install.sh | sh
+command -v shipgo
+```
+
+The installer downloads the matching binary from [GitHub Releases](https://github.com/f24aalam/shipgo/releases) and checks it against the release's `SHA256SUMS` before replacing the executable. It uses `sudo` only to write to `/usr/local/bin` when needed. It leaves your services and configuration unchanged. You need curl, awk and standard Linux utilities including GNU coreutils.
+
+For a user-only install without sudo:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/f24aalam/shipgo/main/install.sh | SHIPGO_INSTALL_DIR="$HOME/.local/bin" sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+To review the script first and select a specific binary version:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/f24aalam/shipgo/main/install.sh -o install.sh
+less install.sh
+SHIPGO_VERSION=v0.1.0 sh install.sh
+```
+
+The checksum detects download errors. It comes from the same release as the binary. ShipGo verifies your application's releases separately with Ed25519.
+
+Continue with [server setup](#server-setup) to configure deployments.
+
+## Build and test from source
+
+From the repository root:
 
 ```bash
 go test -race ./...
@@ -87,7 +117,7 @@ Use increasing, immutable tags like `v1.0.0`, `v1.0.1`, `v1.0.2`. Only plain bin
 
 ## Server setup
 
-1. Install the binary at `/usr/local/bin/shipgo`.
+1. [Install ShipGo](#install) at `/usr/local/bin/shipgo` to use the example systemd units.
 2. Create an unprivileged `shipgo` user and an empty app directory, for example `/var/lib/shipgo/demo-api`, owned by that user with mode `0755`.
 3. Copy `examples/demo.json` to `/etc/shipgo/demo.json` and update the repository ID, artifact name, root, unit, health URL and public key.
 4. Point the app's systemd `ExecStart` at the managed symlink:

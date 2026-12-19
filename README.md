@@ -1,5 +1,7 @@
 # ShipGo
 
+[![CI](https://github.com/f24aalam/shipgo/actions/workflows/ci.yml/badge.svg)](https://github.com/f24aalam/shipgo/actions/workflows/ci.yml)
+
 ShipGo deploys a signed, single-file Linux binary from the latest stable GitHub Release.
 
 It is deliberately small: no agent, no database, no build step. The CLI, the webhook receiver and the timer all use the same deployment path.

@@ -42,6 +42,17 @@ For a hands-on run without GitHub, root or a VPS, use the manual sandbox:
 
 The sandbox uses a fake GitHub API, a fake health endpoint and a fake systemctl. It builds with the `manual` tag, which only adds `SHIPGO_API` and `SHIPGO_SYSTEMCTL` overrides. Normal builds ignore both variables.
 
+### ShipGo release builds
+
+Push a version tag to build and publish ShipGo itself:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+CI builds Linux binaries for `amd64` and `arm64`, adds `SHA256SUMS`, and publishes a GitHub release.
+
 ## Release workflow
 
 ### 1. Create a signing key once

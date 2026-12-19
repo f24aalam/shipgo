@@ -135,7 +135,7 @@ The timer runs `deploy` every 30 minutes. Use it alongside the webhook to recove
 - Health checks run up to five times. If your app takes longer to start, increase the retry window in `deploy.go`.
 - State and history are local files under the app root.
 - There is no automatic pruning. Keep at least the current, previous and pending releases.
-- There is no migration runner, database rollback or zero-downtime switch.
+- Use a [deployment hook](hooks.md) to run your application’s migrations. ShipGo does not reverse database changes or provide a zero-downtime switch.
 - An existing unmanaged binary is not backed up automatically. Prepare a fallback before cutover.
 - `Pending` usually means an interrupted deployment. Inspect the service, then run `shipgo recover`.
 - The lock and `Highest` version prevent duplicate or downgrade deployments.

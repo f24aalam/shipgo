@@ -194,11 +194,31 @@ func (a *App) execute(action string) (err error) {
 	if action == "recover" {
 		return a.restore(s)
 	}
+	// Hooks run only for new verified releases. Rollback and recovery never
+	// replay migrations or application side effects.
+	if action == "deploy" {
+		defer func() {
+			if err != nil {
+				if cause := a.runHook("on_failure", a.Hooks.Failure, tag); cause != nil {
+					err = errors.Join(err, fmt.Errorf("on_failure: %w", cause))
+				}
+			}
+		}()
+		if cause := a.runHook("before_deploy", a.Hooks.Before, tag); cause != nil {
+			return fmt.Errorf("before_deploy: %w", cause)
+		}
+	}
 	s.Pending = tag
 	if e = a.save(s); e != nil {
 		return e
 	}
-	if e = a.activate(tag); e != nil {
+	e = a.activate(tag)
+	if e == nil && action == "deploy" {
+		if cause := a.runHook("after_deploy", a.Hooks.After, tag); cause != nil {
+			e = fmt.Errorf("after_deploy: %w", cause)
+		}
+	}
+	if e != nil {
 		if re := a.restore(s); re != nil {
 			return errors.Join(e, re)
 		}

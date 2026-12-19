@@ -25,4 +25,4 @@ shipgo status /etc/shipgo/demo.json
 
 Want automatic deployments? [Set up a GitHub webhook or a systemd timer](docs/setup.md#triggers).
 
-[Rollback and recovery](docs/setup.md#deploy-commands) · [Build and test locally](docs/development.md) · [MIT license](LICENSE)
+[Deployment hooks](docs/hooks.md) · [Rollback and recovery](docs/setup.md#deploy-commands) · [Build and test locally](docs/development.md) · [MIT license](LICENSE)

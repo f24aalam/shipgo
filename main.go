@@ -21,6 +21,7 @@ import (
 )
 
 type Config struct {
+	Hooks                                                       Hooks `json:"hooks"`
 	Repository, Artifact, Root, Unit, Health, PublicKey, Listen string
 	RepositoryID                                                int64
 }
@@ -55,6 +56,9 @@ func load(path string) (*App, error) {
 	if e != nil || u.Scheme != "http" || !net.ParseIP(u.Hostname()).IsLoopback() || u.User != nil || ke != nil || len(key) != 32 ||
 		!repoRE.MatchString(a.Repository) || a.RepositoryID <= 0 || !nameRE.MatchString(a.Artifact) || !nameRE.MatchString(a.Unit) || !strings.HasSuffix(a.Unit, ".service") || !filepath.IsAbs(a.Root) || filepath.Clean(a.Root) != a.Root || a.Root == "/" {
 		return nil, errors.New("invalid config: check repository, ID, asset, service, absolute root, loopback health URL and Ed25519 public key")
+	}
+	if err := a.Hooks.validate(); err != nil {
+		return nil, err
 	}
 	a.restart = a.systemd
 	return a, nil

@@ -12,6 +12,16 @@ From the repository root, use a current patched Go toolchain.
 
 Tests use temporary directories, local HTTP servers and a simulated service manager. No GitHub account, VPS or root access is needed. The tests include a bad signature, an unsuccessful health check, failed restart, rollback, recovery and duplicate webhook notifications.
 
+## Manual sandbox
+
+For a hands-on run of the real CLI without GitHub, root or a VPS, use the manual harness. It builds the CLI with the `manual` build tag, which only adds two local overrides: `SHIPGO_API` for a loopback release server and `SHIPGO_SYSTEMCTL` for a stand-in service manager. The normal production build ignores both variables.
+
+    ./scripts/manual-test.sh
+    ./scripts/manual-test.sh --keep
+    ./scripts/manual-test.sh --shell
+
+The scripted run exercises check, deploy, duplicate deploy, status, history, rollback, automatic restore after an unhealthy release, automatic restore after a failed restart, recover, and a signed webhook delivered to `shipgo serve`. It uses a fake GitHub release API, a fake health endpoint and a fake systemctl; all state stays in a temporary directory. `--keep` preserves that directory for inspection. `--shell` sets up the same environment and opens an interactive shell with `shipgo`, `release` and `webhook` helpers on PATH, so you can drive each command yourself.
+
 ## Prepare a release
 
 1. On a trusted workstation, run the following once. Keep the private seed outside the repository. Save the printed public key in the server configuration. Use a separate key per app.

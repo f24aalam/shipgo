@@ -30,6 +30,8 @@ type App struct {
 	restart            func(bool) error
 }
 
+var apiBase = "https://api.github.com"
+
 var repoRE = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$`)
 var nameRE = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.@-]*$`)
 var version = regexp.MustCompile(`^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$`)
@@ -39,7 +41,7 @@ func load(path string) (*App, error) {
 	if e != nil {
 		return nil, e
 	}
-	a := &App{api: "https://api.github.com", token: os.Getenv("SHIPGO_TOKEN"), secret: os.Getenv("SHIPGO_WEBHOOK_SECRET")}
+	a := &App{api: apiBase, token: os.Getenv("SHIPGO_TOKEN"), secret: os.Getenv("SHIPGO_WEBHOOK_SECRET")}
 	d := json.NewDecoder(bytes.NewReader(data))
 	d.DisallowUnknownFields()
 	if e = d.Decode(&a.Config); e != nil {

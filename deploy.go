@@ -18,6 +18,8 @@ import (
 
 type state struct{ Current, Previous, Highest, Pending string }
 
+var systemctlPath = "/usr/bin/systemctl"
+
 func (a *App) path(parts ...string) string { return filepath.Join(a.Root, filepath.Join(parts...)) }
 func newer(v, old string) bool {
 	if old == "" {
@@ -48,7 +50,7 @@ func (a *App) systemd(start bool) error {
 	if !start {
 		action = "stop"
 	}
-	cmd := exec.CommandContext(ctx, "/usr/bin/systemctl", action, a.Unit)
+	cmd := exec.CommandContext(ctx, systemctlPath, action, a.Unit)
 	cmd.Env = []string{"PATH=/usr/bin:/bin"}
 	cmd.Stderr = os.Stderr
 	return cmd.Run()

@@ -81,8 +81,25 @@ func (a *App) latest() (release, error) {
 	}
 	return r, nil
 }
+func (a *App) assetFile() string {
+	if a.Mode == "static" {
+		return "site.tar.gz"
+	}
+	return "app"
+}
+
+func (a *App) verifyRelease(dir, tag string) error {
+	if err := a.verify(dir, tag); err != nil {
+		return err
+	}
+	if a.Mode == "static" {
+		return staticSite(dir, false)
+	}
+	return nil
+}
+
 func (a *App) verify(dir, tag string) error {
-	f, e := os.Open(filepath.Join(dir, "app"))
+	f, e := os.Open(filepath.Join(dir, a.assetFile()))
 	if e != nil {
 		return e
 	}
@@ -91,7 +108,7 @@ func (a *App) verify(dir, tag string) error {
 	if _, e = io.Copy(h, f); e != nil {
 		return e
 	}
-	sig, e := os.ReadFile(filepath.Join(dir, "app.sig"))
+	sig, e := os.ReadFile(filepath.Join(dir, a.assetFile()+".sig"))
 	if e != nil {
 		return e
 	}
@@ -104,7 +121,7 @@ func (a *App) verify(dir, tag string) error {
 func (a *App) stage(r release) error {
 	dest := a.path("releases", r.Tag)
 	if _, e := os.Stat(dest); e == nil {
-		return a.verify(dest, r.Tag)
+		return a.verifyRelease(dest, r.Tag)
 	}
 	tmp, e := os.MkdirTemp(a.path("releases"), ".stage-")
 	if e != nil {
@@ -116,7 +133,7 @@ func (a *App) stage(r release) error {
 		if e != nil {
 			return e
 		}
-		f, e := os.Create(filepath.Join(tmp, "app"+suffix))
+		f, e := os.Create(filepath.Join(tmp, a.assetFile()+suffix))
 		if e != nil {
 			return e
 		}
@@ -136,7 +153,11 @@ func (a *App) stage(r release) error {
 	if e = a.verify(tmp, r.Tag); e != nil {
 		return e
 	}
-	if e = os.Chmod(filepath.Join(tmp, "app"), 0755); e != nil {
+	if a.Mode == "static" {
+		if e = staticSite(tmp, true); e != nil {
+			return e
+		}
+	} else if e = os.Chmod(filepath.Join(tmp, "app"), 0755); e != nil {
 		return e
 	}
 	if e = os.Chmod(tmp, 0755); e != nil {

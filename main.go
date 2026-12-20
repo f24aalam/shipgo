@@ -1,4 +1,4 @@
-// ShipGo deploys signed GitHub release binaries on Linux.
+// ShipGo deploys signed GitHub release binaries and static websites on Linux.
 package main
 
 import (
@@ -21,9 +21,9 @@ import (
 )
 
 type Config struct {
-	Hooks                                                       Hooks `json:"hooks"`
-	Repository, Artifact, Root, Unit, Health, PublicKey, Listen string
-	RepositoryID                                                int64
+	Hooks                                                             Hooks `json:"hooks"`
+	Repository, Artifact, Root, Unit, Health, PublicKey, Listen, Mode string
+	RepositoryID                                                      int64
 }
 type App struct {
 	Config
@@ -54,8 +54,25 @@ func load(path string) (*App, error) {
 	u, e := url.Parse(a.Health)
 	key, ke := hex.DecodeString(a.PublicKey)
 	if e != nil || u.Scheme != "http" || !net.ParseIP(u.Hostname()).IsLoopback() || u.User != nil || ke != nil || len(key) != 32 ||
-		!repoRE.MatchString(a.Repository) || a.RepositoryID <= 0 || !nameRE.MatchString(a.Artifact) || !nameRE.MatchString(a.Unit) || !strings.HasSuffix(a.Unit, ".service") || !filepath.IsAbs(a.Root) || filepath.Clean(a.Root) != a.Root || a.Root == "/" {
-		return nil, errors.New("invalid config: check repository, ID, asset, service, absolute root, loopback health URL and Ed25519 public key")
+		!repoRE.MatchString(a.Repository) || a.RepositoryID <= 0 || !nameRE.MatchString(a.Artifact) || !filepath.IsAbs(a.Root) || filepath.Clean(a.Root) != a.Root || a.Root == "/" {
+		return nil, errors.New("invalid config: check repository, ID, asset, absolute root, loopback health URL and Ed25519 public key")
+	}
+	switch a.Mode {
+	case "", "binary":
+		if !nameRE.MatchString(a.Unit) || !strings.HasSuffix(a.Unit, ".service") {
+			return nil, errors.New("binary mode requires a systemd service Unit")
+		}
+	case "static":
+		if a.Unit != "" || !strings.HasSuffix(a.Artifact, ".tar.gz") {
+			return nil, errors.New("static mode requires a .tar.gz artifact and no Unit")
+		}
+		for _, h := range []*Hook{a.Hooks.Before, a.Hooks.After, a.Hooks.Failure} {
+			if h != nil && len(h.Command) > 0 && h.Command[0] == "{release}/app" {
+				return nil, errors.New("static mode requires absolute hook executables")
+			}
+		}
+	default:
+		return nil, errors.New("Mode must be binary or static")
 	}
 	if err := a.Hooks.validate(); err != nil {
 		return nil, err

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/f24aalam/shipgo/actions/workflows/ci.yml/badge.svg)](https://github.com/f24aalam/shipgo/actions/workflows/ci.yml)
 
-Deploy a signed binary from GitHub Releases to your Linux server. ShipGo verifies the signature, restarts your systemd service, and checks that your app is healthy. If the update fails, it tries to restore the previous version.
+Deploy a signed binary or static website from GitHub Releases to your Linux server. ShipGo verifies the signature, activates the release, and checks that your app is healthy. It restarts systemd services for binary deployments; static websites need only a web server. If the update fails, it tries to restore the previous version.
 
 ## Install
 
@@ -25,4 +25,4 @@ shipgo status /etc/shipgo/demo.json
 
 Want automatic deployments? [Set up a GitHub webhook or a systemd timer](docs/setup.md#triggers).
 
-[Deployment hooks](docs/hooks.md) · [Rollback and recovery](docs/setup.md#deploy-commands) · [Build and test locally](docs/development.md) · [MIT license](LICENSE)
+[Static websites](docs/static.md) · [Deployment hooks](docs/hooks.md) · [Rollback and recovery](docs/setup.md#deploy-commands) · [Build and test locally](docs/development.md) · [MIT license](LICENSE)

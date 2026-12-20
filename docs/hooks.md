@@ -29,7 +29,7 @@ All three accept the same fields. Hooks run under the deployment lock for CLI, t
 
 ## Commands and permissions
 
-- Use an array of literal arguments. The executable must be an absolute path or `{release}/app`. ShipGo substitutes `{release}` in each argument and runs the command in the candidate directory, including for failure hooks. There is no implicit shell.
+- Use an array of literal arguments. The executable must be an absolute path or `{release}/app`. Static mode requires an absolute executable (there is no `{release}/app`); its extracted website is at `{release}/site`. ShipGo substitutes `{release}` in each argument and runs the command in the candidate directory, including for failure hooks. There is no implicit shell.
 - When ShipGo runs as root, specify a non-root user for every hook. ShipGo switches to that user's UID and primary group and drops supplementary groups. Unprivileged installations run hooks as the deployment account.
 - The environment starts with a fixed PATH and the candidate's `SHIPGO_VERSION`, `SHIPGO_RELEASE` and `SHIPGO_HOOK`. ShipGo does not forward its own tokens or environment.
 - Optionally supply an absolute `environment_file` path. Use one `KEY=value` per line. Blank lines and full-line comments are ignored. Matching outer quotes are removed. Shell expansion, multiline values, PATH overrides and SHIPGO_ keys are unsupported. Give each hook only the credentials it needs.

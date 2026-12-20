@@ -1,0 +1,10 @@
+{
+  "Mode": "static",
+  "Repository": "example/website",
+  "RepositoryID": 123456789,
+  "Artifact": "website.tar.gz",
+  "Root": "/var/lib/shipgo/website",
+  "Health": "http://127.0.0.1:18090/",
+  "PublicKey": "REPLACE_WITH_64_HEX_CHARACTERS",
+  "Listen": "127.0.0.1:9091"
+}

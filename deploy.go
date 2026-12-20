@@ -73,8 +73,10 @@ func (a *App) healthy() error {
 }
 func (a *App) activate(tag string) error {
 	if tag == "" {
-		if e := a.restart(false); e != nil {
-			return e
+		if a.Mode != "static" {
+			if e := a.restart(false); e != nil {
+				return e
+			}
 		}
 		e := os.Remove(a.path("current"))
 		if os.IsNotExist(e) {
@@ -82,7 +84,7 @@ func (a *App) activate(tag string) error {
 		}
 		return e
 	}
-	if e := a.verify(a.path("releases", tag), tag); e != nil {
+	if e := a.verifyRelease(a.path("releases", tag), tag); e != nil {
 		return e
 	}
 	tmp := a.path(".next")
@@ -93,8 +95,10 @@ func (a *App) activate(tag string) error {
 	if e := os.Rename(tmp, a.path("current")); e != nil {
 		return e
 	}
-	if e := a.restart(true); e != nil {
-		return e
+	if a.Mode != "static" {
+		if e := a.restart(true); e != nil {
+			return e
+		}
 	}
 	return a.healthy()
 }

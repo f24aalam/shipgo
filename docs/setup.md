@@ -28,7 +28,7 @@ SHIPGO_VERSION=v0.1.0 sh install.sh
 
 The checksum detects download errors. It comes from the same release as the binary. ShipGo verifies your application's releases separately with Ed25519.
 
-Use the examples below with your own repository, binary name and service.
+Use the examples below with your own repository, binary name and service. For an archive of pre-built HTML, CSS, JS and assets, see [static websites](static.md).
 
 ## Sign your release
 
@@ -58,7 +58,7 @@ Upload both files to a **draft** GitHub release:
 
 Publish the release as latest only after both uploads finish.
 
-Use increasing, immutable tags like `v1.0.0`, `v1.0.1`, `v1.0.2`. Only plain binaries up to 256 MiB are supported.
+Use increasing, immutable tags like `v1.0.0`, `v1.0.1`, `v1.0.2`. Binary assets and static gzip-compressed tar archives (in static mode) must be at most 256 MiB.
 
 > ShipGo listens for the GitHub Release `published` event, not `push`. If you deploy on every push to `main`, have CI create a new stable release after each push.
 
